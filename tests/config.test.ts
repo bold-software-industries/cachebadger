@@ -16,6 +16,8 @@ describe("loadConfig", () => {
     expect(config.defaultRecordTtl).toBeNull();
     expect(config.ttlCleanupInterval).toBe(60);
     expect(config.encryptionKey).toBeNull();
+    expect(config.rateLimitWindowMs).toBe(60_000);
+    expect(config.rateLimitMax).toBe(500);
   });
 
   it("parses all env vars", () => {
@@ -35,6 +37,8 @@ describe("loadConfig", () => {
       MAX_BLOB_SIZE: "1GB",
       DEFAULT_RECORD_TTL: "3600",
       TTL_CLEANUP_INTERVAL: "120",
+      RATE_LIMIT_WINDOW_MS: "30000",
+      RATE_LIMIT_MAX: "100",
       OAUTH2_ISSUER: "https://auth.example.com",
       OAUTH2_AUDIENCE: "mcp-store",
     });
@@ -53,6 +57,8 @@ describe("loadConfig", () => {
     expect(config.defaultRecordTtl).toBe(3600);
     expect(config.ttlCleanupInterval).toBe(120);
     expect(config.oauth2Issuer).toBe("https://auth.example.com");
+    expect(config.rateLimitWindowMs).toBe(30_000);
+    expect(config.rateLimitMax).toBe(100);
     expect(config.oauth2Audience).toBe("mcp-store");
   });
 });

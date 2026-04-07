@@ -18,6 +18,8 @@ export interface Config {
   maxBlobSizeBytes: number;
   defaultRecordTtl: number | null;
   ttlCleanupInterval: number;
+  rateLimitWindowMs: number;
+  rateLimitMax: number;
 }
 
 function parseSize(value: string): number {
@@ -62,5 +64,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     ttlCleanupInterval: env.TTL_CLEANUP_INTERVAL
       ? parseInt(env.TTL_CLEANUP_INTERVAL, 10)
       : 60,
+    rateLimitWindowMs: env.RATE_LIMIT_WINDOW_MS
+      ? parseInt(env.RATE_LIMIT_WINDOW_MS, 10)
+      : 60_000,
+    rateLimitMax: env.RATE_LIMIT_MAX
+      ? parseInt(env.RATE_LIMIT_MAX, 10)
+      : 500,
   };
 }

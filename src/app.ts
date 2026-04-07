@@ -56,7 +56,7 @@ export function createApp(deps: AppDependencies): express.Express {
 
   app.use(cors());
   app.use(express.json({ limit: deps.config.maxRecordSizeBytes }));
-  app.use(simpleRateLimit(60 * 1000, 500));
+  app.use(simpleRateLimit(deps.config.rateLimitWindowMs, deps.config.rateLimitMax));
   app.use(authMiddleware(deps.authProvider));
 
   // API routes

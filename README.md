@@ -93,6 +93,8 @@ All config is via environment variables.
 | `MAX_BLOB_SIZE`           | `5GB`                 | Max blob size                                                 |
 | `DEFAULT_RECORD_TTL`      | —                     | Default TTL in seconds                                        |
 | `TTL_CLEANUP_INTERVAL`    | `60`                  | TTL cleanup interval in seconds                               |
+| `RATE_LIMIT_WINDOW_MS`    | `60000`               | Rate limit window in milliseconds                             |
+| `RATE_LIMIT_MAX`          | `500`                 | Max requests per IP per window (0 = disabled)                 |
 
 ## Deployment Options
 
