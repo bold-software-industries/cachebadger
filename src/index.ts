@@ -49,6 +49,13 @@ async function main() {
     store.setEncryptor(new Encryptor(config.encryptionKey));
   }
 
+  // MCP stdio mode
+  if (process.argv.includes("--mcp")) {
+    const { startMcpServer } = await import("./mcp/server.js");
+    await startMcpServer(store);
+    return;
+  }
+
   // Auth
   let authProvider: AuthProvider;
   if (config.authMode === "token") {
