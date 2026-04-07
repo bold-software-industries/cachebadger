@@ -36,4 +36,13 @@ describe("Encryptor", () => {
     const tampered = ciphertext.slice(0, -4) + "XXXX";
     expect(() => enc.decrypt(tampered)).toThrow();
   });
+
+  it("throws when ENCRYPTION_KEY is not valid base64", () => {
+    expect(() => new Encryptor("not-valid-base64!!!")).toThrow("valid base64");
+  });
+
+  it("throws when base64 key decodes to wrong length", () => {
+    const shortKey = Buffer.alloc(10).toString("base64");
+    expect(() => new Encryptor(shortKey)).toThrow("32 bytes");
+  });
 });

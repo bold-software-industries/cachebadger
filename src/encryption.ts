@@ -9,6 +9,9 @@ export class Encryptor {
   private key: Buffer;
 
   constructor(base64Key: string) {
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64Key)) {
+      throw new Error("Encryption key must be valid base64");
+    }
     this.key = Buffer.from(base64Key, "base64");
     if (this.key.length !== 32) {
       throw new Error(
