@@ -186,4 +186,35 @@ describe("Store", () => {
     const content = await streamToString(blobStream!);
     expect(content).toBe("blob content");
   });
+
+  it("cleanupExpired deletes orphaned blobs", async () => {
+    // First put a record with a blob
+    const blobContent = "hello blob";
+    const stream = Readable.from([blobContent]);
+    await store.put({
+      uri: "mstore://default/ns/expiring-blob",
+      content: null,
+      metadata: { type: "file", content_summary: "will expire" },
+      blob: stream,
+    });
+
+    // Read back the DB row to get blob_ref
+    const row = await repo.get("mstore://default/ns/expiring-blob");
+    expect(row).not.toBeNull();
+    const blobRef = row!.blob_ref!;
+    expect(blobRef).toBeDefined();
+
+    // Confirm blob file exists
+    expect(await blobStore.exists(blobRef)).toBe(true);
+
+    // Force-expire by patching the row directly in DB
+    await repo.put({ ...row!, expires_at: "2020-01-01T00:00:00Z" });
+
+    // Run cleanup
+    const count = await store.cleanupExpired();
+    expect(count).toBe(1);
+
+    // Blob must be gone
+    expect(await blobStore.exists(blobRef)).toBe(false);
+  });
 });

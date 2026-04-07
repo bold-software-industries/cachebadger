@@ -142,7 +142,10 @@ export class Store {
 
   async cleanupExpired(): Promise<number> {
     const deleted = await this.repo.deleteExpired();
-    for (const { uri } of deleted) {
+    for (const { uri, blob_ref } of deleted) {
+      if (blob_ref) {
+        await this.blobStore.delete(blob_ref);
+      }
       this.events.emit({
         action: "delete",
         uri,
