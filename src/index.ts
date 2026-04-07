@@ -74,7 +74,7 @@ async function main() {
   ttlCleaner.start();
 
   // App
-  const app = createApp({ store, events, authProvider });
+  const app = createApp({ store, events, authProvider, config });
 
   app.listen(config.port, () => {
     console.log(`CacheBadger listening on port ${config.port}`);

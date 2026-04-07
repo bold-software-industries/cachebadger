@@ -46,6 +46,7 @@ describe("Integration: full CRUD flow", () => {
       store,
       events,
       authProvider: new NoneAuthProvider(),
+      config: baseConfig,
     });
   });
 
