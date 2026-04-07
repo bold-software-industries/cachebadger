@@ -9,22 +9,8 @@ import { LocalBlobStore } from "../../src/blob/local.js";
 import { StoreEventEmitter } from "../../src/events.js";
 import type { Config } from "../../src/config.js";
 import fs from "fs";
-import os from "os";
 import path from "path";
-
-const baseConfig: Config = {
-  port: 3000,
-  dbBackend: "sqlite",
-  databaseUrl: "",
-  authMode: "none",
-  blobStorage: "local",
-  blobStoragePath: "",
-  encryptionKey: null,
-  maxRecordSizeBytes: 10 * 1024 * 1024,
-  maxBlobSizeBytes: 5 * 1024 * 1024 * 1024,
-  defaultRecordTtl: null,
-  ttlCleanupInterval: 60,
-};
+import { baseConfig, makeTmpDir } from "../helpers.js";
 
 describe("REST API /records", () => {
   let app: express.Express;
@@ -32,8 +18,7 @@ describe("REST API /records", () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = path.join(os.tmpdir(), `mcp-api-test-${Date.now()}`);
-    fs.mkdirSync(tmpDir, { recursive: true });
+    tmpDir = makeTmpDir();
 
     repo = new SqliteRepository(`file:${path.join(tmpDir, "test.db")}`);
     await repo.initialize();

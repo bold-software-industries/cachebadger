@@ -7,8 +7,8 @@ import { StoreEventEmitter } from "../src/events.js";
 import type { Config } from "../src/config.js";
 import { Readable } from "stream";
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { baseConfig, makeTmpDir } from "./helpers.js";
 
 function streamToString(stream: Readable): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -19,20 +19,6 @@ function streamToString(stream: Readable): Promise<string> {
   });
 }
 
-const baseConfig: Config = {
-  port: 3000,
-  dbBackend: "sqlite",
-  databaseUrl: "",
-  authMode: "none",
-  blobStorage: "local",
-  blobStoragePath: "",
-  encryptionKey: null,
-  maxRecordSizeBytes: 10 * 1024 * 1024,
-  maxBlobSizeBytes: 5 * 1024 * 1024 * 1024,
-  defaultRecordTtl: null,
-  ttlCleanupInterval: 60,
-};
-
 describe("Store", () => {
   let store: Store;
   let repo: SqliteRepository;
@@ -41,8 +27,7 @@ describe("Store", () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = path.join(os.tmpdir(), `mcp-store-test-${Date.now()}`);
-    fs.mkdirSync(tmpDir, { recursive: true });
+    tmpDir = makeTmpDir();
 
     const dbPath = path.join(tmpDir, "test.db");
     const blobDir = path.join(tmpDir, "blobs");
