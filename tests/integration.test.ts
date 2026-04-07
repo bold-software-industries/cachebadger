@@ -14,7 +14,7 @@ import path from "path";
 import type { Express } from "express";
 
 const baseConfig: Config = {
-  port: 3000,
+  port: 5050,
   dbBackend: "sqlite",
   databaseUrl: "",
   authMode: "none",

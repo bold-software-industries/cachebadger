@@ -29,7 +29,7 @@ COPY --from=admin-builder /app/admin/dist admin/dist/
 
 RUN mkdir -p /data/blobs
 
-EXPOSE 3000
+EXPOSE 5050
 ENV NODE_ENV=production
 
 CMD ["node", "dist/index.js"]

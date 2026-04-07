@@ -2,7 +2,7 @@ services:
   mcp-store:
     build: .
     ports:
-      - "3000:3000"
+      - "5050:5050"
     volumes:
       - store_data:/data
     environment:

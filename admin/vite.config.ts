@@ -9,9 +9,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/records": "http://localhost:3000",
-      "/subscribe": "http://localhost:3000",
-      "/subscriptions": "http://localhost:3000",
+      "/records": "http://localhost:5050",
+      "/subscribe": "http://localhost:5050",
+      "/subscriptions": "http://localhost:5050",
     },
   },
 });

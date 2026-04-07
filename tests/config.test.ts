@@ -5,7 +5,7 @@ import { loadConfig } from "../src/config.js";
 describe("loadConfig", () => {
   it("returns defaults when no env vars set", () => {
     const config = loadConfig({});
-    expect(config.port).toBe(3000);
+    expect(config.port).toBe(5050);
     expect(config.dbBackend).toBe("sqlite");
     expect(config.databaseUrl).toBe("file:/data/store.db");
     expect(config.authMode).toBe("none");

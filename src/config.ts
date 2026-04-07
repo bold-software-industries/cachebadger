@@ -39,7 +39,7 @@ function parseSize(value: string): number {
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
   return {
-    port: env.PORT ? parseInt(env.PORT, 10) : 3000,
+    port: env.PORT ? parseInt(env.PORT, 10) : 5050,
     dbBackend: (env.DB_BACKEND as Config["dbBackend"]) || "sqlite",
     databaseUrl: env.DATABASE_URL || "file:/data/store.db",
     authMode: (env.AUTH_MODE as Config["authMode"]) || "none",

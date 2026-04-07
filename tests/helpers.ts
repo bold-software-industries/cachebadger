@@ -5,7 +5,7 @@ import path from "path";
 import fs from "fs";
 
 export const baseConfig: Config = {
-  port: 3000,
+  port: 5050,
   dbBackend: "sqlite",
   databaseUrl: "",
   authMode: "none",

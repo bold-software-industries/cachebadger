@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="admin/public/android-chrome-512x512.png" alt="CacheBadger Logo" width="300">
+</div>
+
 # CacheBadger
 
 A shared, secure, context-efficient data exchange layer for MCP server ecosystems.
@@ -11,7 +15,7 @@ CacheBadger gives multiple Claude agents a common place to read and write struct
 docker compose up
 ```
 
-Service starts on `http://localhost:3000`. No auth required in the default config.
+Service starts on `http://localhost:5050`. No auth required in the default config.
 
 ## URI Scheme
 
@@ -75,7 +79,7 @@ All config is via environment variables.
 
 | Variable                  | Default               | Description                                                   |
 | ------------------------- | --------------------- | ------------------------------------------------------------- |
-| `PORT`                    | `3000`                | HTTP port                                                     |
+| `PORT`                    | `5050`                | HTTP port                                                     |
 | `DB_BACKEND`              | `sqlite`              | `sqlite` or `postgres`                                        |
 | `DATABASE_URL`            | `file:/data/store.db` | SQLite path or Postgres URL                                   |
 | `AUTH_MODE`               | `none`                | `none`, `token`, or `oauth2`                                  |
@@ -125,7 +129,7 @@ Set the output as `ENCRYPTION_KEY`. All record content is encrypted at rest with
 Connect to the SSE endpoint to receive change events:
 
 ```bash
-curl -N "http://localhost:3000/subscribe?path=shared/results/*"
+curl -N "http://localhost:5050/subscribe?path=shared/results/*"
 ```
 
 Pattern syntax:
@@ -147,7 +151,7 @@ Events are emitted as `data: {...}\n\n` with `action` (`put` or `delete`), `uri`
 
 ## Admin UI
 
-The web UI is served at `http://localhost:3000/admin/` and provides:
+The web UI is served at `http://localhost:5050/admin/` and provides:
 
 - **Tree Browser** — hierarchical record explorer
 - **Record Inspector** — view and edit record content and metadata

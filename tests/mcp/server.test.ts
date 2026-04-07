@@ -11,7 +11,7 @@ import os from "os";
 import path from "path";
 
 const baseConfig: Config = {
-  port: 3000,
+  port: 5050,
   dbBackend: "sqlite",
   databaseUrl: "",
   authMode: "none",
