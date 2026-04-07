@@ -76,7 +76,7 @@ async function main() {
   // App
   const app = createApp({ store, events, authProvider, config });
 
-  app.listen(config.port, () => {
+  const server = app.listen(config.port, () => {
     console.log(`CacheBadger listening on port ${config.port}`);
     console.log(`  DB backend: ${config.dbBackend}`);
     console.log(`  Blob storage: ${config.blobStorage}`);
@@ -89,6 +89,7 @@ async function main() {
   const shutdown = async () => {
     console.log("Shutting down...");
     ttlCleaner.stop();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
     await repo.close();
     process.exit(0);
   };
