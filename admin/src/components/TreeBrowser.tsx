@@ -12,7 +12,7 @@ function buildTree(records: StoreRecord[]): TreeNode {
   const root: TreeNode = { name: "mstore://", fullPath: "", children: new Map() };
 
   for (const rec of records) {
-    const path = rec.uri.replace("mstore://", "");
+    const path = rec.uri.slice("mstore://".length);
     const segments = path.split("/");
     let node = root;
     for (let i = 0; i < segments.length; i++) {
