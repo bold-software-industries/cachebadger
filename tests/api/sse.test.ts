@@ -25,6 +25,37 @@ describe("SSE /subscribe", () => {
     if (server) server.close();
   });
 
+  it("sends a connected event immediately on subscribe", async () => {
+    return new Promise<void>((resolve, reject) => {
+      server = app.listen(0, () => {
+        const port = (server.address() as any).port;
+
+        const req = http.get(
+          `http://localhost:${port}/subscribe?path=default/ns/*`,
+          (res) => {
+            let data = "";
+            res.on("data", (chunk) => {
+              data += chunk.toString();
+              if (data.includes('"connected"')) {
+                req.destroy();
+                const event = JSON.parse(data.match(/data: ({.*?"connected".*?})/)?.[1] || "{}");
+                expect(event.action).toBe("connected");
+                expect(event.uri).toBe("default/ns/*");
+                expect(event.updated_at).toBeDefined();
+                resolve();
+              }
+            });
+          }
+        );
+
+        req.on("error", (err) => {
+          // Ignore ECONNRESET from req.destroy()
+          if ((err as any).code !== "ECONNRESET") reject(err);
+        });
+      });
+    });
+  });
+
   it("streams change events matching the subscribed path", async () => {
     return new Promise<void>((resolve, reject) => {
       server = app.listen(0, () => {

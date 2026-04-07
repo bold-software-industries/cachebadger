@@ -28,6 +28,8 @@ export function createSseRouter(events: StoreEventEmitter): Router {
     res.setHeader("Connection", "keep-alive");
     res.flushHeaders();
 
+    res.write(`data: ${JSON.stringify({ action: "connected", uri: pattern, updated_at: new Date().toISOString() })}\n\n`);
+
     const unsubscribe = events.subscribe(pattern, (event) => {
       res.write(`data: ${JSON.stringify(event)}\n\n`);
     });
