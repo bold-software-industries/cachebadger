@@ -11,6 +11,30 @@ import type { Config } from "./config.js";
 import { fileURLToPath } from "url";
 import path from "path";
 
+// Simple in-memory rate limiter
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+
+function simpleRateLimit(windowMs: number, max: number) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const ip = req.ip ?? "unknown";
+    const now = Date.now();
+    const entry = rateLimitStore.get(ip);
+
+    if (!entry || now > entry.resetAt) {
+      rateLimitStore.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    entry.count++;
+    if (entry.count > max) {
+      res.status(429).json({ error: "Too many requests" });
+      return;
+    }
+
+    next();
+  };
+}
+
 export interface AppDependencies {
   store: Store;
   events: StoreEventEmitter;
@@ -23,6 +47,7 @@ export function createApp(deps: AppDependencies): express.Express {
 
   app.use(cors());
   app.use(express.json({ limit: deps.config.maxRecordSizeBytes }));
+  app.use(simpleRateLimit(60 * 1000, 500));
   app.use(authMiddleware(deps.authProvider));
 
   // API routes
