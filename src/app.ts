@@ -21,6 +21,7 @@ function simpleRateLimit(windowMs: number, max: number) {
     const entry = rateLimitStore.get(ip);
 
     if (!entry || now > entry.resetAt) {
+      if (entry) rateLimitStore.delete(ip);  // clean up expired entry
       rateLimitStore.set(ip, { count: 1, resetAt: now + windowMs });
       return next();
     }
