@@ -40,8 +40,8 @@ export class PostgresRepository implements RecordRepository {
         row.uri,
         row.user_id,
         row.namespace,
-        row.content,
-        row.metadata,
+        row.content ? JSON.parse(row.content) : null,
+        JSON.parse(row.metadata),
         row.blob_ref,
         row.created_at,
         row.updated_at,
@@ -82,19 +82,11 @@ export class PostgresRepository implements RecordRepository {
     return (result.rowCount ?? 0) > 0;
   }
 
-  async deleteExpired(): Promise<string[]> {
-    const select = await this.pool.query(
-      "SELECT uri FROM records WHERE expires_at IS NOT NULL AND expires_at <= now()"
+  async deleteExpired(): Promise<{ uri: string; blob_ref: string | null }[]> {
+    const result = await this.pool.query<{ uri: string; blob_ref: string | null }>(
+      "DELETE FROM records WHERE expires_at IS NOT NULL AND expires_at <= now() RETURNING uri, blob_ref"
     );
-    const uris = select.rows.map((r: { uri: string }) => r.uri);
-
-    if (uris.length > 0) {
-      await this.pool.query(
-        "DELETE FROM records WHERE expires_at IS NOT NULL AND expires_at <= now()"
-      );
-    }
-
-    return uris;
+    return result.rows;
   }
 
   /** Test helper — not part of the interface */
