@@ -133,9 +133,46 @@ describe("SqliteRepository", () => {
     );
 
     const deleted = await repo.deleteExpired();
-    expect(deleted).toContain("mstore://default/ns/expired");
-    expect(deleted).not.toContain("mstore://default/ns/alive");
+    const uris = deleted.map((d) => d.uri);
+    expect(uris).toContain("mstore://default/ns/expired");
+    expect(uris).not.toContain("mstore://default/ns/alive");
     expect(await repo.get("mstore://default/ns/expired")).toBeNull();
+    expect(await repo.get("mstore://default/ns/alive")).not.toBeNull();
+  });
+
+  it("deleteExpired is atomic and returns blob_ref", async () => {
+    await repo.put(
+      makeRow({
+        uri: "mstore://default/ns/exp1",
+        expires_at: "2020-01-01T00:00:00Z",
+        blob_ref: "blobs/exp1.bin",
+      })
+    );
+    await repo.put(
+      makeRow({
+        uri: "mstore://default/ns/exp2",
+        expires_at: "2020-01-01T00:00:00Z",
+        blob_ref: null,
+      })
+    );
+    await repo.put(
+      makeRow({ uri: "mstore://default/ns/alive", expires_at: null })
+    );
+
+    const deleted = await repo.deleteExpired();
+
+    const uris = deleted.map((d) => d.uri);
+    expect(uris).toContain("mstore://default/ns/exp1");
+    expect(uris).toContain("mstore://default/ns/exp2");
+    expect(uris).not.toContain("mstore://default/ns/alive");
+
+    const exp1 = deleted.find((d) => d.uri === "mstore://default/ns/exp1");
+    expect(exp1?.blob_ref).toBe("blobs/exp1.bin");
+
+    const exp2 = deleted.find((d) => d.uri === "mstore://default/ns/exp2");
+    expect(exp2?.blob_ref).toBeNull();
+
+    expect(await repo.get("mstore://default/ns/exp1")).toBeNull();
     expect(await repo.get("mstore://default/ns/alive")).not.toBeNull();
   });
 });

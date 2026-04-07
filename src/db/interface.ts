@@ -6,6 +6,7 @@ export interface RecordRepository {
   get(uri: string): Promise<DbRow | null>;
   list(uriPrefix: string, since?: string): Promise<DbRow[]>;
   delete(uri: string): Promise<boolean>;
-  deleteExpired(): Promise<string[]>; // returns URIs of deleted records (for blob cleanup)
+  /** Returns {uri, blob_ref} for every record deleted due to TTL expiry. */
+  deleteExpired(): Promise<{ uri: string; blob_ref: string | null }[]>;
   close(): Promise<void>;
 }

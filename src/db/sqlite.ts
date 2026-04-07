@@ -77,22 +77,13 @@ export class SqliteRepository implements RecordRepository {
     return result.changes > 0;
   }
 
-  async deleteExpired(): Promise<string[]> {
+  async deleteExpired(): Promise<{ uri: string; blob_ref: string | null }[]> {
     const now = new Date().toISOString();
-    const selectStmt = this.db!.prepare(
-      "SELECT uri FROM records WHERE expires_at IS NOT NULL AND expires_at <= ?"
+    const stmt = this.db!.prepare(
+      "DELETE FROM records WHERE expires_at IS NOT NULL AND expires_at <= ? RETURNING uri, blob_ref"
     );
-    const rows = selectStmt.all(now) as { uri: string }[];
-    const uris = rows.map((r) => r.uri);
-
-    if (uris.length > 0) {
-      const deleteStmt = this.db!.prepare(
-        "DELETE FROM records WHERE expires_at IS NOT NULL AND expires_at <= ?"
-      );
-      deleteStmt.run(now);
-    }
-
-    return uris;
+    const rows = stmt.all(now) as { uri: string; blob_ref: string | null }[];
+    return rows;
   }
 
   async close(): Promise<void> {

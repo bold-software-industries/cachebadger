@@ -141,15 +141,15 @@ export class Store {
   }
 
   async cleanupExpired(): Promise<number> {
-    const deletedUris = await this.repo.deleteExpired();
-    for (const uri of deletedUris) {
+    const deleted = await this.repo.deleteExpired();
+    for (const { uri } of deleted) {
       this.events.emit({
         action: "delete",
         uri,
         updated_at: new Date().toISOString(),
       });
     }
-    return deletedUris.length;
+    return deleted.length;
   }
 
   private rowToRecord(row: DbRow): StoreRecord {
