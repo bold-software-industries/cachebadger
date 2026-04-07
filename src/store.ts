@@ -62,18 +62,14 @@ export class Store {
     // Build full metadata
     const existing = await this.repo.get(input.uri);
     const metadata: RecordMetadata = {
+      ...input.metadata,
       type: input.metadata.type,
       content_summary: input.metadata.content_summary,
       created_at: existing?.created_at ?? now,
       updated_at: now,
       ttl,
       blob_ref: blobRef,
-      ...input.metadata,
     };
-    metadata.created_at = existing?.created_at ?? now;
-    metadata.updated_at = now;
-    metadata.ttl = ttl;
-    metadata.blob_ref = blobRef;
 
     // Encrypt content if configured
     let storedContent = contentStr;
