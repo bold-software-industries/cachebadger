@@ -1,0 +1,15 @@
+services:
+  mcp-store:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - store_data:/data
+    environment:
+      - DB_BACKEND=sqlite
+      - DATABASE_URL=file:/data/store.db
+      - BLOB_STORAGE=local
+      - BLOB_STORAGE_PATH=/data/blobs
+
+volumes:
+  store_data:
