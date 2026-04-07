@@ -217,4 +217,20 @@ describe("Store", () => {
     // Blob must be gone
     expect(await blobStore.exists(blobRef)).toBe(false);
   });
+
+  it("rejects blob upload that exceeds maxBlobSizeBytes", async () => {
+    const smallConfig = { ...baseConfig, maxBlobSizeBytes: 10 }; // 10 bytes max
+    const smallStore = new Store(repo, blobStore, events, smallConfig);
+
+    const bigStream = Readable.from(["hello world! this is more than 10 bytes"]);
+
+    await expect(
+      smallStore.put({
+        uri: "mstore://default/ns/too-big-blob",
+        content: null,
+        metadata: { type: "file", content_summary: "oversized" },
+        blob: bigStream,
+      })
+    ).rejects.toThrow("exceeds maximum blob size");
+  });
 });

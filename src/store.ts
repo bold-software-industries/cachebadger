@@ -56,7 +56,7 @@ export class Store {
     let blobRef: string | null = input.metadata.blob_ref ?? null;
     if (input.blob) {
       const blobPath = parsed.fullPath;
-      blobRef = await this.blobStore.put(blobPath, input.blob);
+      blobRef = await this.blobStore.put(blobPath, input.blob, this.config.maxBlobSizeBytes);
     }
 
     // Build full metadata

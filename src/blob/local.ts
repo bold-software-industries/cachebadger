@@ -17,15 +17,36 @@ export class LocalBlobStore implements BlobStore {
     return full;
   }
 
-  async put(blobPath: string, stream: Readable): Promise<string> {
+  async put(blobPath: string, stream: Readable, maxBytes?: number): Promise<string> {
     const full = this.fullPath(blobPath);
     await fsp.mkdir(path.dirname(full), { recursive: true });
 
     return new Promise((resolve, reject) => {
+      let bytesReceived = 0;
+      let limitExceeded = false;
       const ws = fs.createWriteStream(full);
+
+      stream.on("data", (chunk: Buffer) => {
+        bytesReceived += chunk.length;
+        if (maxBytes !== undefined && bytesReceived > maxBytes && !limitExceeded) {
+          limitExceeded = true;
+          stream.destroy();
+          ws.destroy();
+          fsp.unlink(full).catch(() => {});
+          reject(new Error(`Blob upload exceeds maximum blob size of ${maxBytes} bytes`));
+        }
+      });
+
       stream.pipe(ws);
-      ws.on("finish", () => resolve(blobPath));
-      ws.on("error", reject);
+      ws.on("finish", () => {
+        if (!limitExceeded) resolve(blobPath);
+      });
+      ws.on("error", (err) => {
+        if (!limitExceeded) reject(err);
+      });
+      stream.on("error", (err) => {
+        if (!limitExceeded) reject(err);
+      });
     });
   }
 
