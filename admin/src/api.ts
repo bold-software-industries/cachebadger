@@ -15,7 +15,8 @@ export interface StoreRecord {
 }
 
 export async function listRecords(pathPrefix: string): Promise<StoreRecord[]> {
-  const res = await fetch(`${BASE}/${pathPrefix}?prefix=true`);
+  const url = pathPrefix ? `${BASE}/${pathPrefix}?prefix=true` : `${BASE}?prefix=true`;
+  const res = await fetch(url);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }

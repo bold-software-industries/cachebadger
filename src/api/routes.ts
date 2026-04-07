@@ -46,6 +46,31 @@ export function createRecordsRouter(store: Store): Router {
     }
   });
 
+  // GET /records — list all records accessible to the authenticated user
+  router.get("/", async (req: Request, res: Response) => {
+    if (!req.auth) {
+      res.status(403).json({ error: "Access denied" });
+      return;
+    }
+    try {
+      const since = req.query.since as string | undefined;
+      const userPrefix = `mstore://${req.auth.userId}/`;
+      const [userRecords, sharedRecords] = await Promise.all([
+        store.list(userPrefix, since),
+        store.list("mstore://shared/", since),
+      ]);
+      const seen = new Set<string>();
+      const records = [...userRecords, ...sharedRecords].filter((r) => {
+        if (seen.has(r.uri)) return false;
+        seen.add(r.uri);
+        return true;
+      });
+      res.json(records);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   // GET /records/:path — read record or list by prefix
   router.get("/*splat", async (req: Request, res: Response) => {
     const pathParam = Array.isArray(req.params.splat)
