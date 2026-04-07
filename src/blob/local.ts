@@ -9,7 +9,12 @@ export class LocalBlobStore implements BlobStore {
   constructor(private baseDir: string) {}
 
   private fullPath(blobPath: string): string {
-    return path.join(this.baseDir, blobPath);
+    const full = path.resolve(this.baseDir, blobPath);
+    const base = path.resolve(this.baseDir);
+    if (!full.startsWith(base + path.sep) && full !== base) {
+      throw new Error("Path traversal detected");
+    }
+    return full;
   }
 
   async put(blobPath: string, stream: Readable): Promise<string> {

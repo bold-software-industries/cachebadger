@@ -55,7 +55,7 @@ export class Store {
     // Handle blob
     let blobRef: string | null = input.metadata.blob_ref ?? null;
     if (input.blob) {
-      const blobPath = parsed.fullPath.replace(/\//g, "/");
+      const blobPath = parsed.fullPath;
       blobRef = await this.blobStore.put(blobPath, input.blob);
     }
 

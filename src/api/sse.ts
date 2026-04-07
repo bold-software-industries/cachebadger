@@ -1,6 +1,7 @@
 // src/api/sse.ts
 import { Router, type Request, type Response } from "express";
 import type { StoreEventEmitter } from "../events.js";
+import { canAccess } from "../auth/interface.js";
 
 export function createSseRouter(events: StoreEventEmitter): Router {
   const router = Router();
@@ -13,13 +14,10 @@ export function createSseRouter(events: StoreEventEmitter): Router {
       return;
     }
 
-    // Verify the user can access the pattern's user segment
-    const patternUser = pattern.split("/")[0];
-    if (
-      req.auth &&
-      patternUser !== "shared" &&
-      patternUser !== req.auth.userId
-    ) {
+    // Build a synthetic URI from the pattern to reuse canAccess
+    const basePattern = pattern.endsWith("/*") ? pattern.slice(0, -2) : pattern;
+    const syntheticUri = `mstore://${basePattern}`;
+    if (!req.auth || !canAccess(req.auth, syntheticUri)) {
       res.status(403).json({ error: "Access denied" });
       return;
     }

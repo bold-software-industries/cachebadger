@@ -19,8 +19,23 @@ export function createRecordsRouter(store: Store): Router {
     }
 
     try {
-      const { content, metadata } = req.body;
-      const record = await store.put({ uri, content, metadata });
+      const { content, metadata } = req.body ?? {};
+      if (
+        !metadata ||
+        typeof metadata !== "object" ||
+        typeof metadata.type !== "string" ||
+        typeof metadata.content_summary !== "string"
+      ) {
+        res.status(400).json({
+          error: "metadata must include 'type' (string) and 'content_summary' (string)",
+        });
+        return;
+      }
+      if (content !== undefined && content !== null && typeof content !== "object") {
+        res.status(400).json({ error: "content must be an object or null" });
+        return;
+      }
+      const record = await store.put({ uri, content: content ?? null, metadata });
       res.json(record);
     } catch (err: any) {
       if (err.message.includes("exceeds maximum")) {

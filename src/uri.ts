@@ -17,6 +17,10 @@ export function parseUri(uri: string): ParsedUri {
     );
   }
 
+  if (segments.some((s) => s === "." || s === "..")) {
+    throw new Error(`URI contains invalid path segments: ${uri}`);
+  }
+
   const [user, namespace, ...pathSegments] = segments;
 
   return {
