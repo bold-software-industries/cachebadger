@@ -63,6 +63,11 @@ export function createApp(deps: AppDependencies): express.Express {
   app.use("/records", createRecordsRouter(deps.store));
   app.use(createSseRouter(deps.events));
 
+  // Redirect root to admin
+  app.get("/", (_req, res) => {
+    res.redirect("/admin/");
+  });
+
   // Health check
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
