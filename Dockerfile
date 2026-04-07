@@ -10,13 +10,12 @@ COPY tsconfig.json ./
 COPY src/ src/
 RUN npx tsc
 
-# Admin UI build (placeholder — Task 19 fills this in)
-# FROM node:22-alpine AS admin-builder
-# WORKDIR /app/admin
-# COPY admin/package.json ./
-# RUN npm install
-# COPY admin/ .
-# RUN npm run build
+FROM node:22-alpine AS admin-builder
+WORKDIR /app/admin
+COPY admin/package.json ./
+RUN npm install
+COPY admin/ .
+RUN npm run build
 
 FROM node:22-alpine
 
@@ -26,7 +25,7 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev
 COPY --from=builder /app/dist dist/
-# COPY --from=admin-builder /app/admin/dist admin/dist/
+COPY --from=admin-builder /app/admin/dist admin/dist/
 
 RUN mkdir -p /data/blobs
 
