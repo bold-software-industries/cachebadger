@@ -173,20 +173,3 @@ docker compose -f docker-compose.dev.yml run --rm dev npx vitest
 # Type check
 docker compose -f docker-compose.dev.yml run --rm dev npx tsc --noEmit
 ```
-
-## Open Code Improvement
-
-### Important (7)
-
-4. TOCTOU race in deleteExpired (SELECT then DELETE not atomic)
-5. Expired record blob refs are orphaned (never cleaned up)
-6. maxBlobSizeBytes config is defined but never enforced
-7. Express body parser hard-coded to 50MB vs 10MB maxRecordSizeBytes
-8. MCP server has tool functions but no JSON-RPC transport
-9. Graceful shutdown doesn't close the HTTP server
-10. Postgres JSONB column receives pre-serialized strings (fragile)
-
-### Minor (9)
-
-11-19: No-op regex replace, duplicate test config, missing CORS, loose encryption key validation, admin TreeBrowser empty prefix, no rate limiting, no package-lock.json,
-import.meta.dirname compat note, no SSE initial event
