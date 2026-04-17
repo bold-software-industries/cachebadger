@@ -86,6 +86,10 @@ export class SqliteRepository implements RecordRepository {
     return rows;
   }
 
+  async ping(): Promise<void> {
+    this.db!.prepare("SELECT 1").get();
+  }
+
   async close(): Promise<void> {
     this.db?.close();
     this.db = null;

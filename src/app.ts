@@ -8,6 +8,7 @@ import type { AuthProvider } from "./auth/interface.js";
 import type { Store } from "./store.js";
 import type { StoreEventEmitter } from "./events.js";
 import type { Config } from "./config.js";
+import type { RecordRepository } from "./db/interface.js";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -49,6 +50,7 @@ export interface AppDependencies {
   events: StoreEventEmitter;
   authProvider: AuthProvider;
   config: Config;
+  repo?: RecordRepository;
 }
 
 export function createApp(deps: AppDependencies): express.Express {
@@ -68,8 +70,16 @@ export function createApp(deps: AppDependencies): express.Express {
     res.redirect("/admin/");
   });
 
-  // Health check
-  app.get("/health", (_req, res) => {
+  // Health check — verifies DB connectivity if repo was provided
+  app.get("/health", async (_req, res) => {
+    if (deps.repo) {
+      try {
+        await deps.repo.ping();
+      } catch (err: any) {
+        res.status(503).json({ status: "error", error: err.message });
+        return;
+      }
+    }
     res.json({ status: "ok" });
   });
 
