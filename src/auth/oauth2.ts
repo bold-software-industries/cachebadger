@@ -2,6 +2,7 @@
 import type { AuthProvider, AuthContext } from "./interface.js";
 import type { Request } from "express";
 import * as jose from "jose";
+import { extractBearer } from "./token.js";
 
 export class OAuth2AuthProvider implements AuthProvider {
   private jwks: ReturnType<typeof jose.createRemoteJWKSet> | null = null;
@@ -17,12 +18,10 @@ export class OAuth2AuthProvider implements AuthProvider {
   }
 
   async authenticate(req: Request): Promise<AuthContext> {
-    const header = req.headers.authorization;
-    if (!header || !header.startsWith("Bearer ")) {
+    const token = extractBearer(req);
+    if (!token) {
       throw new Error("Missing or malformed Authorization header");
     }
-
-    const token = header.slice(7);
 
     try {
       const { payload } = await jose.jwtVerify(token, this.jwks!, {
