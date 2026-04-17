@@ -11,12 +11,14 @@ export class PostgresRepository implements RecordRepository {
   }
 
   async initialize(): Promise<void> {
+    // content is TEXT (not JSONB) so at-rest encryption stores opaque base64.
+    // metadata stays JSONB — it's never encrypted.
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS records (
         uri          TEXT PRIMARY KEY,
         user_id      TEXT NOT NULL,
         namespace    TEXT NOT NULL,
-        content      JSONB,
+        content      TEXT,
         metadata     JSONB NOT NULL,
         blob_ref     TEXT,
         created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -40,7 +42,7 @@ export class PostgresRepository implements RecordRepository {
         row.uri,
         row.user_id,
         row.namespace,
-        row.content ? JSON.parse(row.content) : null,
+        row.content,
         JSON.parse(row.metadata),
         row.blob_ref,
         row.created_at,
@@ -98,12 +100,12 @@ export class PostgresRepository implements RecordRepository {
     await this.pool.end();
   }
 
-  private mapRow(row: any): DbRow {
+  private mapRow = (row: any): DbRow => {
     return {
       uri: row.uri,
       user_id: row.user_id,
       namespace: row.namespace,
-      content: row.content ? JSON.stringify(row.content) : null,
+      content: row.content ?? null,
       metadata: JSON.stringify(row.metadata),
       blob_ref: row.blob_ref,
       created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
@@ -112,5 +114,5 @@ export class PostgresRepository implements RecordRepository {
         ? (row.expires_at instanceof Date ? row.expires_at.toISOString() : row.expires_at)
         : null,
     };
-  }
+  };
 }
