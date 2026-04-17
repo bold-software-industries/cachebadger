@@ -7,7 +7,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import type { BlobStore } from "./interface.js";
-import { Readable } from "stream";
+import { Readable, PassThrough } from "stream";
 
 export class S3BlobStore implements BlobStore {
   private client: S3Client;
@@ -31,16 +31,43 @@ export class S3BlobStore implements BlobStore {
     });
   }
 
-  async put(blobPath: string, stream: Readable): Promise<string> {
+  async put(blobPath: string, stream: Readable, maxBytes?: number): Promise<string> {
+    let body: Readable = stream;
+    let sizeError: Error | null = null;
+
+    if (maxBytes !== undefined) {
+      const limited = new PassThrough();
+      let bytesReceived = 0;
+      stream.on("data", (chunk: Buffer) => {
+        bytesReceived += chunk.length;
+        if (bytesReceived > maxBytes && !sizeError) {
+          sizeError = new Error(
+            `Blob upload exceeds maximum blob size of ${maxBytes} bytes`
+          );
+          stream.destroy();
+          limited.destroy(sizeError);
+        }
+      });
+      stream.on("error", (err) => limited.destroy(err));
+      stream.pipe(limited);
+      body = limited;
+    }
+
     const upload = new Upload({
       client: this.client,
       params: {
         Bucket: this.bucket,
         Key: blobPath,
-        Body: stream,
+        Body: body,
       },
     });
-    await upload.done();
+    try {
+      await upload.done();
+    } catch (err) {
+      if (sizeError) throw sizeError;
+      throw err;
+    }
+    if (sizeError) throw sizeError;
     return blobPath;
   }
 

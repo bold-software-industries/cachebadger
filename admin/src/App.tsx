@@ -4,6 +4,7 @@ import { RecordInspector } from "./components/RecordInspector.js";
 import { LiveFeed } from "./components/LiveFeed.js";
 import { RecordEditor } from "./components/RecordEditor.js";
 import { SubscriptionViewer } from "./components/SubscriptionViewer.js";
+import { getToken, setToken } from "./api.js";
 
 type Tab = "browse" | "live" | "subscriptions";
 
@@ -11,6 +12,8 @@ export function App() {
   const [selectedUri, setSelectedUri] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("browse");
   const [showEditor, setShowEditor] = useState(false);
+  const [token, setTokenState] = useState<string>(getToken() ?? "");
+  const [showTokenInput, setShowTokenInput] = useState(false);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
@@ -42,20 +45,63 @@ export function App() {
             </button>
           ))}
         </nav>
-        <button
-          onClick={() => setShowEditor(!showEditor)}
-          style={{
-            marginLeft: "auto",
-            padding: "4px 12px",
-            background: "#238636",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            cursor: "pointer",
-          }}
-        >
-          {showEditor ? "Close Editor" : "New Record"}
-        </button>
+        <div style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
+          {showTokenInput && (
+            <input
+              value={token}
+              onChange={(e) => setTokenState(e.target.value)}
+              onBlur={() => {
+                setToken(token || null);
+                setShowTokenInput(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  setToken(token || null);
+                  setShowTokenInput(false);
+                }
+              }}
+              placeholder="Bearer token"
+              autoFocus
+              style={{
+                padding: "4px 10px",
+                background: "#0d1117",
+                color: "#c9d1d9",
+                border: "1px solid #30363d",
+                borderRadius: 6,
+                fontSize: 12,
+                width: 240,
+              }}
+            />
+          )}
+          <button
+            onClick={() => setShowTokenInput(!showTokenInput)}
+            title={token ? "Auth token set" : "No auth token"}
+            style={{
+              padding: "4px 12px",
+              background: "#21262d",
+              color: token ? "#3fb950" : "#8b949e",
+              border: "1px solid #30363d",
+              borderRadius: 6,
+              cursor: "pointer",
+              fontSize: 12,
+            }}
+          >
+            {token ? "auth ✓" : "auth"}
+          </button>
+          <button
+            onClick={() => setShowEditor(!showEditor)}
+            style={{
+              padding: "4px 12px",
+              background: "#238636",
+              color: "#fff",
+              border: "none",
+              borderRadius: 6,
+              cursor: "pointer",
+            }}
+          >
+            {showEditor ? "Close Editor" : "New Record"}
+          </button>
+        </div>
       </header>
 
       <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>

@@ -8,6 +8,7 @@ import type { AuthProvider } from "./auth/interface.js";
 import type { Store } from "./store.js";
 import type { StoreEventEmitter } from "./events.js";
 import type { Config } from "./config.js";
+import type { RecordRepository } from "./db/interface.js";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -23,6 +24,10 @@ setInterval(() => {
 }, 60_000).unref(); // .unref() so this doesn't keep the process alive
 
 function simpleRateLimit(windowMs: number, max: number) {
+  // max <= 0 disables rate limiting (documented behavior)
+  if (max <= 0) {
+    return (_req: express.Request, _res: express.Response, next: express.NextFunction) => next();
+  }
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const ip = req.ip ?? "unknown";
     const now = Date.now();
@@ -49,6 +54,7 @@ export interface AppDependencies {
   events: StoreEventEmitter;
   authProvider: AuthProvider;
   config: Config;
+  repo?: RecordRepository;
 }
 
 export function createApp(deps: AppDependencies): express.Express {
@@ -68,8 +74,16 @@ export function createApp(deps: AppDependencies): express.Express {
     res.redirect("/admin/");
   });
 
-  // Health check
-  app.get("/health", (_req, res) => {
+  // Health check — verifies DB connectivity if repo was provided
+  app.get("/health", async (_req, res) => {
+    if (deps.repo) {
+      try {
+        await deps.repo.ping();
+      } catch (err: any) {
+        res.status(503).json({ status: "error", error: err.message });
+        return;
+      }
+    }
     res.json({ status: "ok" });
   });
 

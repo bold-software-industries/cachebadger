@@ -16,6 +16,8 @@ export const baseConfig: Config = {
   maxBlobSizeBytes: 5 * 1024 * 1024 * 1024,
   defaultRecordTtl: null,
   ttlCleanupInterval: 60,
+  rateLimitWindowMs: 60_000,
+  rateLimitMax: 0,
 };
 
 export function makeTmpDir(): string {

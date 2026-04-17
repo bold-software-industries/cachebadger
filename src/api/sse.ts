@@ -14,13 +14,11 @@ export function createSseRouter(events: StoreEventEmitter): Router {
       return;
     }
 
-    // Build a synthetic URI from the pattern to reuse canAccess
-    const basePattern = pattern.endsWith("/*") ? pattern.slice(0, -2) : pattern;
-    const syntheticUri = `mstore://${basePattern}`;
-    if (!req.auth || !canAccess(req.auth, syntheticUri)) {
+    if (!req.auth) {
       res.status(403).json({ error: "Access denied" });
       return;
     }
+    const auth = req.auth;
 
     // Set SSE headers
     res.setHeader("Content-Type", "text/event-stream");
@@ -30,11 +28,20 @@ export function createSseRouter(events: StoreEventEmitter): Router {
 
     res.write(`data: ${JSON.stringify({ action: "connected", uri: pattern, updated_at: new Date().toISOString() })}\n\n`);
 
+    // Heartbeat so proxies (Nginx default 60s) don't drop idle connections
+    const heartbeat = setInterval(() => {
+      res.write(": ping\n\n");
+    }, 25_000);
+
+    // Filter each event through canAccess — a wildcard pattern must not leak
+    // events for records the subscriber can't read.
     const unsubscribe = events.subscribe(pattern, (event) => {
+      if (!canAccess(auth, event.uri)) return;
       res.write(`data: ${JSON.stringify(event)}\n\n`);
     });
 
     req.on("close", () => {
+      clearInterval(heartbeat);
       unsubscribe();
     });
   });
