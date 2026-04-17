@@ -24,6 +24,10 @@ setInterval(() => {
 }, 60_000).unref(); // .unref() so this doesn't keep the process alive
 
 function simpleRateLimit(windowMs: number, max: number) {
+  // max <= 0 disables rate limiting (documented behavior)
+  if (max <= 0) {
+    return (_req: express.Request, _res: express.Response, next: express.NextFunction) => next();
+  }
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const ip = req.ip ?? "unknown";
     const now = Date.now();
